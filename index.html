@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الجاسوس | Impostor Game</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- الشاشة الرئيسية -->
+        <div id="main-screen" class="screen active">
+            <header class="game-header">
+                <h1><i class="fas fa-user-secret"></i> لعبة الجاسوس</h1>
+                <p class="subtitle">ابدأ اللعب مع أصدقائك واكتشف من هو الجاسوس!</p>
+            </header>
+            
+            <main class="main-content">
+                <div class="card welcome-card">
+                    <h2><i class="fas fa-gamepad"></i> كيف تلعب؟</h2>
+                    <p class="instructions">
+                        يتم اختيار جاسوس واحد عشوائيًا. جميع اللاعبين يرون الكلمة نفسها ما عدا الجاسوس. 
+                        عليكم طرح الأسئلة لاكتشاف الجاسوس قبل انتهاء الوقت!
+                    </p>
+                </div>
+                
+                <div class="card players-card">
+                    <h2><i class="fas fa-users"></i> عدد اللاعبين</h2>
+                    <div class="players-input">
+                        <button class="btn-circle" id="decrease-players">-</button>
+                        <input type="number" id="player-count" min="3" max="12" value="5">
+                        <button class="btn-circle" id="increase-players">+</button>
+                    </div>
+                    <div class="players-display" id="players-display">
+                        <!-- سيتم عرض اللاعبين هنا -->
+                    </div>
+                </div>
+                
+                <div class="card settings-card">
+                    <h2><i class="fas fa-cog"></i> إعدادات اللعبة</h2>
+                    <div class="settings-grid">
+                        <div class="setting">
+                            <label for="impostor-count">عدد الجواسيس:</label>
+                            <select id="impostor-count">
+                                <option value="1">1 جاسوس</option>
+                                <option value="2">2 جاسوسين</option>
+                            </select>
+                        </div>
+                        <div class="setting">
+                            <label for="round-duration">مدة الجولة (ثانية):</label>
+                            <select id="round-duration">
+                                <option value="60">60 ثانية</option>
+                                <option value="90">90 ثانية</option>
+                                <option value="120">120 ثانية</option>
+                            </select>
+                        </div>
+                        <div class="setting">
+                            <label for="category">فئة الكلمات:</label>
+                            <select id="category">
+                                <option value="random">عشوائي</option>
+                                <!-- سيتم ملئ الفئات من خلال JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="actions">
+                    <button id="start-game" class="btn-primary">
+                        <i class="fas fa-play"></i> بدء اللعبة
+                    </button>
+                    <button id="manage-words" class="btn-secondary">
+                        <i class="fas fa-edit"></i> إدارة الكلمات
+                    </button>
+                </div>
+            </main>
+        </div>
+        
+        <!-- شاشة إدارة الكلمات -->
+        <div id="words-screen" class="screen">
+            <header class="game-header">
+                <h1><i class="fas fa-book"></i> إدارة الكلمات</h1>
+                <button id="back-to-main" class="btn-back">
+                    <i class="fas fa-arrow-right"></i> العودة
+                </button>
+            </header>
+            
+            <main class="words-content">
+                <div class="card">
+                    <h2><i class="fas fa-plus-circle"></i> إضافة كلمة جديدة</h2>
+                    <div class="add-word-form">
+                        <input type="text" id="new-word" placeholder="أدخل الكلمة الجديدة">
+                        <select id="new-word-category">
+                            <!-- سيتم ملئ الفئات من خلال JavaScript -->
+                        </select>
+                        <button id="add-word-btn" class="btn-primary">
+                            <i class="fas fa-plus"></i> إضافة
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-tags"></i> الفئات</h2>
+                    <div class="categories-management">
+                        <div class="add-category">
+                            <input type="text" id="new-category" placeholder="اسم الفئة الجديدة">
+                            <button id="add-category-btn" class="btn-primary">
+                                <i class="fas fa-plus"></i> إضافة فئة
+                            </button>
+                        </div>
+                        <div class="categories-list" id="categories-list">
+                            <!-- سيتم عرض الفئات هنا -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> جميع الكلمات</h2>
+                    <div class="words-list" id="words-list">
+                        <!-- سيتم عرض الكلمات هنا -->
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- شاشة اللعب -->
+        <div id="game-screen" class="screen">
+            <header class="game-header">
+                <h1><i class="fas fa-user-secret"></i> الجولة: <span id="current-round">1</span></h1>
+                <div class="timer-container">
+                    <div class="timer" id="timer">60</div>
+                </div>
+            </header>
+            
+            <main class="game-content">
+                <div class="player-turn-card">
+                    <h2>دور اللاعب <span id="current-player">1</span></h2>
+                    <p class="player-instruction">مرر الجهاز للاعب التالي</p>
+                    
+                    <div class="word-display-container">
+                        <div class="word-card" id="word-card">
+                            <h3 id="word-or-impostor">كلمة السر</h3>
+                            <div class="word" id="word-display">جبل</div>
+                            <div class="category-display" id="category-display">أماكن</div>
+                        </div>
+                    </div>
+                    
+                    <div class="impostor-warning" id="impostor-warning">
+                        <i class="fas fa-user-secret"></i>
+                        <p>أنت الجاسوس! حاول اكتشاف الكلمة دون أن يعرف الآخرون.</p>
+                    </div>
+                    
+                    <button id="next-player" class="btn-primary">
+                        <i class="fas fa-forward"></i> اللاعب التالي
+                    </button>
+                </div>
+                
+                <div class="game-info">
+                    <div class="players-list" id="game-players-list">
+                        <!-- سيتم عرض قائمة اللاعبين هنا -->
+                    </div>
+                    <div class="game-stats">
+                        <p>الوقت المتبقي: <span id="time-left">60</span> ثانية</p>
+                        <p>اللاعبون المتبقون: <span id="remaining-players">5</span></p>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- شاشة التصويت -->
+        <div id="voting-screen" class="screen">
+            <header class="game-header">
+                <h1><i class="fas fa-vote-yea"></i> التصويت</h1>
+                <p class="subtitle">صوت للاعب الذي تعتقد أنه الجاسوس</p>
+            </header>
+            
+            <main class="voting-content">
+                <div class="card">
+                    <h2>اختر الجاسوس</h2>
+                    <p class="voting-instruction">انقر على لاعب للتصويت عليه</p>
+                    
+                    <div class="voting-players" id="voting-players">
+                        <!-- سيتم عرض اللاعبين للتصويت هنا -->
+                    </div>
+                    
+                    <div class="vote-summary" id="vote-summary">
+                        <!-- سيتم عرض نتيجة التصويت هنا -->
+                    </div>
+                    
+                    <div class="voting-actions">
+                        <button id="submit-vote" class="btn-primary" disabled>
+                            <i class="fas fa-check"></i> تأكيد التصويت
+                        </button>
+                        <button id="show-results" class="btn-secondary">
+                            <i class="fas fa-chart-bar"></i> عرض النتائج
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- شاشة النتائج -->
+        <div id="results-screen" class="screen">
+            <header class="game-header">
+                <h1><i class="fas fa-trophy"></i> النتائج</h1>
+            </header>
+            
+            <main class="results-content">
+                <div class="card result-card">
+                    <div class="result-icon" id="result-icon">
+                        <i class="fas fa-user-secret"></i>
+                    </div>
+                    
+                    <h2 id="result-title">تم اكتشاف الجاسوس!</h2>
+                    <p id="result-message">تمكن اللاعبون من اكتشاف الجاسوس. فوز اللاعبين العاديين!</p>
+                    
+                    <div class="result-details">
+                        <div class="result-item">
+                            <span class="label">الكلمة كانت:</span>
+                            <span class="value" id="result-word">جبل</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">الفئة:</span>
+                            <span class="value" id="result-category">أماكن</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">الجواسيس:</span>
+                            <span class="value" id="result-impostors">اللاعب 2</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-players">
+                        <h3>اللاعبون:</h3>
+                        <div id="result-players-list">
+                            <!-- سيتم عرض اللاعبين والنتائج هنا -->
+                        </div>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button id="play-again" class="btn-primary">
+                            <i class="fas fa-redo"></i> لعب مرة أخرى
+                        </button>
+                        <button id="back-to-main-from-results" class="btn-secondary">
+                            <i class="fas fa-home"></i> العودة للرئيسية
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- موجز اللعبة (للعرض أثناء اللعب) -->
+        <div class="game-summary" id="game-summary">
+            <div class="summary-content">
+                <h3><i class="fas fa-info-circle"></i> موجز اللعبة</h3>
+                <p>الكلمة: <span id="summary-word">-</span></p>
+                <p>الفئة: <span id="summary-category">-</span></p>
+                <p>عدد الجواسيس: <span id="summary-impostors">-</span></p>
+            </div>
+            <button id="close-summary" class="btn-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- صوت بسيط للانتقالات -->
+    <audio id="transition-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
